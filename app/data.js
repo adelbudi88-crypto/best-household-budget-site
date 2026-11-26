@@ -48,7 +48,7 @@ window.KR_DATA = {
     { id: 'umroh',   name: 'Tabungan Umroh',      icon: '🕋', target: 45000000, saved: 18450000, monthly: 1500000, note: 'Berangkat berdua, 2028' },
     { id: 'rumah',   name: 'DP Rumah',            icon: '🏠', target: 60000000, saved: 27350000, monthly: 2000000, note: 'Rumah type 36 di pinggir kota' },
     { id: 'sekolah', name: 'Dana Sekolah Dimas',  icon: '🎓', target: 12000000, saved: 8920000,  monthly: 700000,  note: 'Masuk SMP favorit 2027' },
-    { id: 'darurat', name: 'Dana Darurat',        icon: '🛟', target: 56633160, saved: 12600000, monthly: 1000000, note: 'Target = 6 × pengeluaran rata-rata' },
+    { id: 'darurat', name: 'Dana Darurat',        icon: '🛟', target: 56633160, saved: 12600000, monthly: 0, note: 'Diisi dari sisa bebas tiap akhir bulan' },
   ],
 
   // Pengeluaran bulanan 6 bulan terakhir (belanja + cicilan, tanpa tabungan).
@@ -118,9 +118,9 @@ window.KR_DATA = {
 
   // Metode amplop keluarga — dipakai di halaman Tentang.
   method: [
-    { pct: '60%', title: 'Kebutuhan', body: 'Belanja harian, listrik & air, transport, sekolah, cicilan. Bulan ini Rp8.694.190 dari Rp14.380.000 pemasukan.' },
-    { pct: '29%', title: 'Tabungan & masa depan', body: 'Umroh, DP Rumah, Dana Sekolah, Dana Darurat. Disisihkan tanggal 1, sebelum belanja — Rp4.200.000/bulan.' },
-    { pct: '11%', title: 'Hiburan & jajan', body: 'Makan di luar, langganan, jajan anak. Dibatasi supaya tidak menggerus tabungan.' },
+    { pct: '60%', title: 'Kebutuhan', body: 'Target: belanja harian, listrik & air, transport, sekolah, cicilan. Aktual November Rp7.908.900 (55%) — di bawah target karena belum ada belanja pakaian.' },
+    { pct: '29%', title: 'Tabungan & masa depan', body: 'Umroh, DP Rumah, Dana Sekolah. Disisihkan tanggal 1, sebelum belanja — Rp4.200.000/bulan (29,2%). Dana Darurat diisi dari sisa bebas.' },
+    { pct: '11%', title: 'Hiburan & jajan', body: 'Makan di luar, langganan, jajan anak. Aktual November Rp785.290 (5,5%) — hemat, sisanya jadi cadangan akhir bulan.' },
   ],
 
   // Tips hemat yang dipraktikkan keluarga — strip di Beranda.

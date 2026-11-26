@@ -108,7 +108,7 @@ button { cursor: pointer; }
 .bar > i { display: block; height: 100%; border-radius: 999px; background: var(--green-600); }
 .bar.warn > i { background: var(--amber); }
 .bar.over > i { background: var(--red); }
-.bar-row { display: flex; justify-content: space-between; font-size: 13px; margin: 6px 0 4px; }
+.bar-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 12px; font-size: 13px; margin: 6px 0 4px; }
 .bar-row b { color: var(--green-900); }
 .pill {
   display: inline-block; padding: 2px 9px; border-radius: 999px;

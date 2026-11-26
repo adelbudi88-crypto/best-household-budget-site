@@ -70,11 +70,14 @@
     return { cls: 'ok', label: 'Aman', bar: '' };
   }
 
-  function progressBar(spent, budget, extra) {
+  function progressBar(spent, budget, extra, hideAmounts) {
     const r = budget > 0 ? Math.min(100, (spent / budget) * 100) : 0;
     const st = statusOf(spent, budget);
-    return '<div class="bar-row"><span><b>' + rp(spent) + '</b> dari ' + rp(budget) + '</span>'
-      + '<span class="pill ' + st.cls + '">' + st.label + ' · ' + pct1(spent / budget) + '</span></div>'
+    // hideAmounts: kartu sudah menampilkan angka besar di atas — jangan duplikasi.
+    const amountsRow = hideAmounts ? '' : '<div class="bar-row"><span><b>' + rp(spent) + '</b> dari ' + rp(budget) + '</span>'
+      + '<span class="pill ' + st.cls + '">' + st.label + ' · ' + pct1(spent / budget) + '</span></div>';
+    return amountsRow
+      + (hideAmounts ? '<div class="bar-row"><span class="pill ' + st.cls + '">' + st.label + ' · ' + pct1(spent / budget) + '</span></div>' : '')
       + '<div class="bar ' + st.bar + '"><i style="width:' + r.toFixed(1) + '%"></i></div>'
       + (extra || '');
   }
@@ -103,7 +106,7 @@
       + '<span class="env-budget">dari ' + rp(budget) + '</span></div>'
       + progressBar(spent, budget,
           '<div class="bar-row"><span>' + (left >= 0 ? 'Sisa ' + rp(left) : 'Lewat ' + rp(-left)) + '</span>'
-          + '<span>' + (budget - spent >= 0 ? 'per 26 Nov' : 'segera atur ulang') + '</span></div>')
+          + '<span>' + (budget - spent >= 0 ? 'per 26 Nov' : 'segera atur ulang') + '</span></div>', true)
       + (withEdit
           ? '<div class="toolbar" style="margin:10px 0 0"><input type="number" min="0" step="50000" value="' + budget + '" data-budget-input="' + env.id + '" aria-label="Anggaran baru ' + esc(env.name) + '" style="width:150px;padding:7px 10px;border:1px solid #d6d3d1;border-radius:9px">'
             + '<button class="btn ghost small" data-save-budget="' + env.id + '">Simpan anggaran</button></div>'
@@ -129,6 +132,9 @@
     const pct = saved / g.target;
     const left = g.target - saved;
     const months = g.monthly > 0 ? Math.ceil(left / g.monthly) : 0;
+    const eta = g.monthly > 0
+      ? '±' + months + ' bulan lagi · ' + rp(g.monthly) + '/bln'
+      : 'diisi dari sisa bebas · ±' + Math.ceil(left / Math.max(1, remaining())) + ' bulan lagi';
     return '<article class="card" data-goal="' + g.id + '">'
       + '<div class="env-top"><span class="env-icon">' + g.icon + '</span>'
       + '<div><div class="env-name">' + esc(g.name) + '</div>'
@@ -136,7 +142,7 @@
       + '<div class="env-amounts"><span class="env-spent">' + rp(saved) + '</span>'
       + '<span class="env-budget">dari ' + rp(g.target) + '</span></div>'
       + progressBar(saved, g.target,
-          '<div class="bar-row"><span>Kurang ' + rp(left) + '</span><span>±' + months + ' bulan lagi · ' + rp(g.monthly) + '/bln</span></div>')
+          '<div class="bar-row"><span>Kurang ' + rp(left) + '</span><span>' + eta + '</span></div>', true)
       + '</article>';
   }
 

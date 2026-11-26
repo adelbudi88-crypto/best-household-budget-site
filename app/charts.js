@@ -44,17 +44,8 @@ window.KRCharts = (function () {
     ctx.arc(cx, cy, inner, 0, Math.PI * 2);
     ctx.fillStyle = '#fffdf7';
     ctx.fill();
-    // Total di tengah.
-    ctx.fillStyle = '#14532d';
-    ctx.font = '700 17px Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('Total belanja', cx, cy - 4);
-    ctx.font = '700 15px system-ui, sans-serif';
-    ctx.fillText(rp(total), cx, cy + 16);
-    ctx.font = '12px system-ui, sans-serif';
-    ctx.fillStyle = '#78716c';
-    ctx.fillText('1–26 November 2026', cx, cy + 34);
-    // Garis pemisah antar irisan.
+    // Garis pemisah antar irisan (digambar SEBELUM teks tengah supaya
+    // garis radialnya tidak melintasi tulisan).
     ctx.strokeStyle = '#fffdf7';
     ctx.lineWidth = 2;
     angle = -Math.PI / 2;
@@ -68,6 +59,16 @@ window.KRCharts = (function () {
       ctx.stroke();
       angle += sweep;
     }
+    // Total di tengah — teks pendek supaya muat di lubang donat (Ø 132px).
+    ctx.fillStyle = '#14532d';
+    ctx.font = '700 15px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Total belanja', cx, cy - 8);
+    ctx.font = '700 14px system-ui, sans-serif';
+    ctx.fillText('Rp' + (total / 1000000).toFixed(2).replace('.', ',') + ' jt', cx, cy + 12);
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.fillStyle = '#78716c';
+    ctx.fillText('1–26 Nov 2026', cx, cy + 30);
     return total;
   }
 
