@@ -1,8 +1,8 @@
 # KeluargaRapi — Anggaran Rumah Tangga Keluarga Santoso
 
-[![make.fun bounty](https://img.shields.io/badge/make.fun-bounty-blue)](https://make.fun/bounty/best-household-budget-site-20261126-1457)
-[![competition](https://img.shields.io/badge/competition-best--household--budget--site--20261126--1457-green)](https://make.fun/bounty/best-household-budget-site-20261126-1457)
-[![prize $50 · top 10 @ $5](https://img.shields.io/badge/prize-%2450%20%C2%B7%20top%2010%20%40%20%245-gold)](https://make.fun/bounty/best-household-budget-site-20261126-1457)
+[![make.fun · best-household-budget-site-20261126-1457](https://make.fun/badge/best-household-budget-site-20261126-1457.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
+[![rank](https://make.fun/badge/best-household-budget-site-20261126-1457/adelbudi88-crypto/best-household-budget-site/rank.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
+[![reward](https://make.fun/badge/best-household-budget-site-20261126-1457/adelbudi88-crypto/best-household-budget-site/reward.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
 
 Situs anggaran rumah tangga keluarga Indonesia yang **benar-benar bekerja**:
 amplop belanja per kategori, target tabungan bernama, lacak transaksi,
