@@ -1,0 +1,4 @@
+# Artefak build lokal — dihasilkan ulang oleh `node main.ts` (MAKEFUN_OUTPUT_DIR).
+out/
+# Artefak uji lokal.
+out-csv-test.csv
