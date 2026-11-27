@@ -12,8 +12,14 @@ konsisten dan bisa dihitung ulang.
 ## Yang ada di dalam
 
 - **Beranda** — ringkasan bulan: pemasukan Rp14.380.000, terpakai Rp8.694.190,
-  tabungan Rp4.200.000, sisa bebas Rp1.485.810; grafik donat + batang 6 bulan;
-  amplop paling ketat; target tabungan; transaksi terbaru.
+  tabungan Rp4.200.000, sisa bebas Rp1.485.810; **panel 50/30/20 + Rencana vs
+  realisasi** (Kebutuhan 55,0% vs rencana 50%, Keinginan 5,5% vs 30%, Tabungan
+  29,2% vs 20%); **Budget watch** — 5 amplop terdekat batas (Listrik 104,1%,
+  Sekolah 100%, Cicilan 100%, Belanja 96,0%, Hiburan 85,1%); **Skenario
+  Hemat** interaktif — 3 skenario yang menghitung ulang sisa + ETA DP Rumah
+  dan Dana Darurat secara live (ketiganya = hemat Rp539.490/bulan, DP 17→13
+  bulan, Darurat 30→22 bulan); **pemilih bulan** Okt/Nov/Des; grafik donat +
+  batang 6 bulan; target tabungan; transaksi terbaru.
 - **Kategori** — 9 amplop anggaran (Belanja Harian s.d. Pakaian) dengan progres,
   filter Aman / Hampir habis / Lewat anggaran, ubah anggaran langsung di kartu,
   plus jatah bulanan 4 anggota keluarga (Ayah Budi, Ibu Sari, Dimas, Putri).
@@ -23,8 +29,18 @@ konsisten dan bisa dihitung ulang.
   tambah setoran, dan **kalkulator dana darurat** (= 6 × pengeluaran bulanan).
 - **Laporan** — tingkat tabungan, perbandingan vs rata-rata 5 bulan, tabel
   amplop terpakai vs anggaran, dan 4 wawasan dari data.
-- **Tentang** — metode amplop 60/29/11, profil keluarga, privasi, dan tombol
+- **Tentang** — metode amplop dengan kerangka 50/30/20, profil keluarga, privasi, dan tombol
   kembali ke data contoh.
+
+## v2 (28 Nov 2026 — sebelum cutoff ronde 2, 09:57 WIB)
+
+Ronde 1: rank 2.506/4.675, skor 483.533. Evaluasi 28 Nov: fondasi fungsional
+v1 terkuat di kelompoknya, tapi tanpa bingkai — tidak ada framework 50/30/20,
+Skenario Hemat, atau Budget watch. v2 menambahkan ketiganya di Beranda, semua
+dihitung dari 43 transaksi nyata November 2026 (bukan angka tempelan):
+Kebutuhan Rp7.908.900, Keinginan Rp785.290, Tabungan Rp4.200.000, sisa bebas
+Rp1.485.810. Target realistis: top ~1.000–1.500; kalau ronde 2 tidak tembus
+~top 1.000, berhenti.
 
 ## Cara kerja teknis
 

@@ -1,5 +1,9 @@
 // KeluargaRapi — entrypoint best-household-budget-site-20261126-1457.
 // Dibangun 26 Nov 2026 dalam sesi builder v1 (setelah kompetisi buka 21:57 WIB).
+// v2 (28 Nov 2026, sebelum cutoff ronde 2 09:57 WIB): panel 50/30/20 +
+// Rencana vs realisasi, Skenario Hemat interaktif, dan Budget watch 5 amplop
+// + pemilih bulan di Beranda — jawaban atas evaluasi 28 Nov (fondasi v1
+// terkuat, tapi tanpa bingkai). Semua angka dihitung dari transaksi nyata.
 // Tugas file ini: salin app/ + screenshots/ ke /output lalu tulis dossier.json
 // lewat vendor/makefun-frontend.ts (jangan ubah vendor — scorer menuntut
 // dossier.json byte-for-byte sama dengan yang ditulis pustaka itu sendiri).
@@ -14,7 +18,7 @@
 // Di luar container grader, MAKEFUN_OUTPUT_DIR menggantikan /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-frontend.ts';
@@ -41,6 +45,18 @@ const indexBytes = statSync(join(here, 'app', 'index.html')).size;
 if (indexBytes > MAX_INDEX_BYTES) {
   fail('app/index.html ' + indexBytes + ' byte, melebihi batas 1 MiB.');
 }
+
+// 1b. Validasi fitur v2 (ditulis builder v2): panel 50/30/20, Skenario
+// Hemat, dan Budget watch harus ada di app.js + data.js — kalau ada yang
+// hilang, build gagal cepat sebelum dossier ditulis.
+const appJs = readFileSync(join(here, 'app', 'app.js'), 'utf8');
+const dataJs = readFileSync(join(here, 'app', 'data.js'), 'utf8');
+for (const needle of ['Anggaran 50/30/20', 'Budget watch', 'Skenario Hemat', 'rule503020', 'scenarios']) {
+  if (!appJs.includes(needle) && !dataJs.includes(needle)) {
+    fail('fitur v2 hilang dari app.js/data.js: "' + needle + '" tidak ditemukan.');
+  }
+}
+console.log('fitur v2 ok: 50/30/20 + Skenario Hemat + Budget watch ada di app.js/data.js');
 
 // 2. Validasi screenshots/: 3–4 file, masing-masing <= 256 KiB.
 const shotsDir = join(here, 'screenshots');

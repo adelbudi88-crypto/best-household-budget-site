@@ -174,27 +174,160 @@
   }
 
   // ---------- halaman: Beranda ----------
+  // Pemilih bulan + Skenario Hemat: state halaman Beranda saja (tidak
+  // disimpan — kembali ke November 2026 setiap kali situs dimuat ulang).
+  let homeMonth = '2026-11';
+  const activeScenarios = new Set();
+
+  // 50/30/20: rencana = % pemasukan; realisasi dihitung dari transaksi.
+  function ruleGroups(inc) {
+    return D.rule503020.map((g) => {
+      const actual = g.id === 'savings'
+        ? savingsMonthly()
+        : g.ids.reduce((a, id) => a + spentOf(id), 0);
+      const plan = inc * g.pct / 100;
+      return { ...g, plan, actual, actualPct: inc > 0 ? actual / inc * 100 : 0, delta: actual - plan };
+    });
+  }
+  // Budget watch: 5 amplop terdekat batas, terurut % terpakai.
+  function watchList() {
+    return [...D.envelopes]
+      .map((e) => ({ e, s: spentOf(e.id), b: budgetOf(e), r: budgetOf(e) > 0 ? spentOf(e.id) / budgetOf(e) : 0 }))
+      .sort((x, y) => y.r - x.r || y.s - x.s)
+      .slice(0, 5);
+  }
+  // Skenario Hemat: hemat/bulan + sisa/tabungan baru + ETA DP & Darurat.
+  function scenarioResult() {
+    const hemat = D.scenarios
+      .filter((s) => activeScenarios.has(s.id))
+      .reduce((a, s) => a + s.saving, 0);
+    const dp = D.goals.find((g) => g.id === 'rumah');
+    const dr = D.goals.find((g) => g.id === 'darurat');
+    const dpLeft = dp.target - savedOf(dp);
+    const drLeft = dr.target - savedOf(dr);
+    const dpMonthly = dp.monthly + hemat;
+    const drMonthly = Math.max(1, remaining() + hemat);
+    return {
+      hemat,
+      sisaBaru: remaining() + hemat,
+      tabunganBaru: savingsMonthly() + hemat,
+      etaDP: Math.ceil(dpLeft / dpMonthly),
+      etaDP0: Math.ceil(dpLeft / dp.monthly),
+      etaDarurat: Math.ceil(drLeft / drMonthly),
+      etaDarurat0: Math.ceil(drLeft / Math.max(1, remaining())),
+    };
+  }
+  function dualBars(g, inc) {
+    const scale = inc * 0.6; // 60% pemasukan = lebar penuh, supaya 55% tidak terpotong
+    const w = (v) => Math.min(100, (v / scale) * 100).toFixed(1);
+    // Merah hanya untuk Kebutuhan yang lewat patokan; Tabungan di atas
+    // patokan itu kabar baik (hijau), Keinginan di bawah patokan itu hemat.
+    const cls = g.id === 'savings' ? (g.delta > 0 ? '' : 'under') : (g.delta > 0 ? 'over' : 'under');
+    const deltaTxt = g.delta > 0
+      ? 'Realisasi <b>' + rp(g.delta) + ' di atas rencana</b>'
+      : 'Realisasi <b>' + rp(-g.delta) + ' di bawah rencana</b>';
+    return '<div class="rule-row"><div class="rule-head"><span><b>' + esc(g.title) + ' · ' + g.pct + '%</b> <span class="hint">' + esc(g.note) + '</span></span>'
+      + '<span>' + g.actualPct.toFixed(1).replace('.', ',') + '% dari pemasukan</span></div>'
+      + '<div class="dual"><span class="dual-label">Rencana</span><div class="bar plan"><i style="width:' + w(g.plan) + '%"></i></div></div>'
+      + '<div class="dual"><span class="dual-label">Realisasi</span><div class="bar real ' + cls + '"><i style="width:' + w(g.actual) + '%"></i></div></div>'
+      + '<div class="rule-delta">Rencana ' + rp(g.plan) + ' · realisasi ' + rp(g.actual) + ' — ' + deltaTxt + '.</div></div>';
+  }
+
+  function bindMonthPicker() {
+    document.querySelectorAll('[data-month-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => { homeMonth = btn.dataset.monthBtn; render(); });
+    });
+  }
+  function bindScenarios() {
+    document.querySelectorAll('[data-scenario]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.scenario;
+        if (activeScenarios.has(id)) activeScenarios.delete(id); else activeScenarios.add(id);
+        render();
+      });
+    });
+  }
+
   function pageHome() {
     const inc = incomeTotal();
     const spent = spentTotal();
     const save = savingsMonthly();
     const left = remaining();
     const recent = [...txs].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 6);
-    const topEnvs = [...D.envelopes]
-      .map((e) => ({ e, s: spentOf(e.id), b: budgetOf(e) }))
-      .sort((x, y) => (y.s / y.b) - (x.s / x.b))
-      .slice(0, 3);
+    const groups = ruleGroups(inc);
+    const watch = watchList();
+    const scen = scenarioResult();
+    // Bulan selain November: tampilkan total bulan itu + catatan jujur
+    // soal data (hanya November yang transaksinya lengkap).
+    if (homeMonth !== '2026-11') {
+      const m = D.monthly.find((x) => x.key === homeMonth);
+      const mInc = m ? m.income : 14380000;
+      const mSpent = m ? m.spent : 0;
+      const mLeft = mInc - mSpent - save;
+      app.innerHTML =
+        '<div class="page-head"><h1>Uang keluarga bulan ini, jelas larinya 💰</h1>'
+        + '<p>Keluarga Santoso (4 orang, Banjarnegara). Pilih bulan untuk melihat ringkasannya.</p>'
+        + '<div class="month-picker" role="group" aria-label="Pilih bulan">'
+        + '<button class="btn ghost small' + (homeMonth === '2026-10' ? ' active' : '') + '" data-month-btn="2026-10">← Oktober 2026</button>'
+        + '<button class="btn ghost small' + (homeMonth === '2026-11' ? ' active' : '') + '" data-month-btn="2026-11">November 2026</button>'
+        + '<button class="btn ghost small' + (homeMonth === '2026-12' ? ' active' : '') + '" data-month-btn="2026-12">Desember 2026 →</button>'
+        + '</div><div class="month-note">' + esc(D.monthNotes[homeMonth] || '') + '</div></div>'
+        + '<div class="grid g-4">'
+        + '<div class="card"><div class="kpi-label">Pemasukan</div><div class="kpi-value">' + rp(mInc) + '</div><div class="kpi-note">Gaji Ayah + Ibu + laba jualan online</div></div>'
+        + '<div class="card"><div class="kpi-label">Sudah dipakai</div><div class="kpi-value">' + rp(mSpent) + '</div><div class="kpi-note">' + (homeMonth === '2026-12' ? 'Belum ada pengeluaran — bulan belum berjalan' : 'Total bulanan, s.d. akhir bulan') + '</div></div>'
+        + '<div class="card"><div class="kpi-label">Tabungan bulan ini</div><div class="kpi-value kpi-good">' + rp(save) + '</div><div class="kpi-note">Umroh + DP Rumah + Dana Sekolah + Darurat</div></div>'
+        + '<div class="card"><div class="kpi-label">Sisa bebas</div><div class="kpi-value">' + rp(mLeft) + '</div><div class="kpi-note">Belum dialokasikan — cadangan akhir bulan</div></div>'
+        + '</div>'
+        + '<div class="two-col" style="margin-top:14px">'
+        + '<section class="card"><h2>Pengeluaran 6 bulan terakhir</h2><p class="sub">Batang oranye = November, masih berjalan s.d. 26 Nov. Garis hijau = pemasukan Rp14,38 jt.</p>'
+        + '<canvas class="chart" id="bars" width="640" height="300" role="img" aria-label="Grafik batang pengeluaran Juni sampai November 2026"></canvas></section>'
+        + '<section class="card"><h2>Kenapa November yang lengkap?</h2><p class="sub">Situs ini mencatat transaksi harian hanya sejak 1 November 2026. Oktober tersimpan sebagai total bulanan saja, Desember dibuka 1 Desember.</p>'
+        + '<p>Di November, semua angka di halaman ini dihitung dari 43 transaksi bernama — klik <b>November 2026</b> di atas untuk melihat panel 50/30/20, Budget watch, dan Skenario Hemat.</p></section>'
+        + '</div>';
+      window.KRCharts.bars($('#bars'), D.monthly);
+      bindMonthPicker();
+      return;
+    }
+
     app.innerHTML =
       '<div class="page-head"><h1>Uang keluarga bulan ini, jelas larinya 💰</h1>'
-      + '<p>November 2026, Keluarga Santoso (4 orang, Banjarnegara). Pemasukan '
+      + '<p>November 2026, Keluarga Santoso (4 orang, Banjarnegara). Gaji masuk 1 Nov, cicilan motor lunas 11 bulan lagi, Dana Sekolah Dimas 74,3% — tinggal Rp3.080.000 lagi. Pemasukan '
       + rp(inc) + ' · sudah dipakai ' + rp(spent) + ' · tabungan berjalan '
-      + rp(save) + ' · sisa bebas ' + rp(left) + '.</p></div>'
+      + rp(save) + ' · sisa bebas ' + rp(left) + '.</p>'
+      + '<div class="month-picker" role="group" aria-label="Pilih bulan">'
+      + '<button class="btn ghost small" data-month-btn="2026-10">← Oktober 2026</button>'
+      + '<button class="btn ghost small active" data-month-btn="2026-11">November 2026</button>'
+      + '<button class="btn ghost small" data-month-btn="2026-12">Desember 2026 →</button>'
+      + '</div></div>'
       + '<div class="grid g-4">'
       + '<div class="card"><div class="kpi-label">Pemasukan</div><div class="kpi-value">' + rp(inc) + '</div><div class="kpi-note">Gaji Ayah + Ibu + laba jualan online</div></div>'
       + '<div class="card"><div class="kpi-label">Sudah dipakai</div><div class="kpi-value">' + rp(spent) + '</div><div class="kpi-note kpi-warn">' + pct1(spent / inc) + ' dari pemasukan · s.d. 26 Nov</div></div>'
       + '<div class="card"><div class="kpi-label">Tabungan bulan ini</div><div class="kpi-value kpi-good">' + rp(save) + '</div><div class="kpi-note">Umroh + DP Rumah + Dana Sekolah + Darurat</div></div>'
       + '<div class="card"><div class="kpi-label">Sisa bebas</div><div class="kpi-value">' + rp(left) + '</div><div class="kpi-note">Belum dialokasikan — cadangan akhir bulan</div></div>'
       + '</div>'
+      + '<section class="card" style="margin-top:14px"><h2>Anggaran 50/30/20 bulan ini</h2><p class="sub">Patokan: Kebutuhan 50% · Keinginan 30% · Tabungan 20% dari pemasukan Rp14.380.000. Baris abu-abu = rencana, baris berwarna = realisasi dari 43 transaksi November.</p>'
+      + groups.map((g) => dualBars(g, inc)).join('')
+      + '<p class="hint">Realisasi dijumlah 89,7% — sisanya <b>sisa bebas Rp1.485.810 (10,3%)</b> yang belum dialokasikan. Kebutuhan lewat patokan Rp718.900, tapi tabungan 29,2% menutupnya — keluarga ini menabung di atas patokan, bukan di bawah.</p></section>'
+      + '<div class="grid g-2" style="margin-top:14px">'
+      + '<section class="card"><h2>Budget watch — paling dekat ke batas</h2><p class="sub">Lima amplop dengan pemakaian tertinggi terhadap anggaran, s.d. 26 Nov.</p>'
+      + watch.map((x, i) => {
+          const st = statusOf(x.s, x.b);
+          const leftX = x.b - x.s;
+          return '<div class="watch-row"><span class="watch-rank' + (x.r >= 0.9 ? ' hot' : '') + '">' + (i + 1) + '</span>'
+            + '<div class="watch-body"><div class="bar-row" style="margin:0"><span><b>' + x.e.icon + ' ' + esc(x.e.name) + '</b></span><span class="pill ' + st.cls + '">' + st.label + ' · ' + pct1(x.r) + '</span></div>'
+            + '<div class="bar ' + st.bar + '"><i style="width:' + Math.min(100, x.r * 100).toFixed(1) + '%"></i></div></div>'
+            + '<div class="watch-amt"><b>' + rp(x.s) + '</b><br><span class="hint">dari ' + rp(x.b) + ' · ' + (leftX >= 0 ? 'sisa ' + rp(leftX) : 'lewat ' + rp(-leftX)) + '</span></div></div>';
+        }).join('')
+      + '<p style="margin-top:10px"><a href="#/kategori">Lihat semua 9 amplop →</a></p></section>'
+      + '<section class="card"><h2>Skenario Hemat — coba, langsung terhitung</h2><p class="sub">Klik satu atau beberapa skenario. Hematnya dialihkan ke tabungan — sisa dan ETA target berubah langsung.</p>'
+      + D.scenarios.map((s) => '<div class="scenario' + (activeScenarios.has(s.id) ? ' on' : '') + '"><div class="scenario-top"><span><b>' + s.icon + ' ' + esc(s.title) + '</b></span><span class="scenario-save">hemat ' + rp(s.saving) + '/bln</span></div>'
+          + '<p>' + esc(s.body) + '</p>'
+          + '<button class="btn ' + (activeScenarios.has(s.id) ? '' : 'ghost') + ' small" data-scenario="' + s.id + '">' + (activeScenarios.has(s.id) ? '✓ Dipakai' : 'Pakai skenario ini') + '</button></div>').join('')
+      + '<div class="scenario-result"><div class="bar-row" style="margin:0"><span>Hemat total</span><span class="pill ' + (scen.hemat > 0 ? 'ok' : 'info') + '">' + (scen.hemat > 0 ? 'Aktif' : 'Belum ada skenario') + '</span></div>'
+      + '<div class="big" id="scen-hemat">' + rp(scen.hemat) + ' / bulan</div>'
+      + '<p style="margin:6px 0">Sisa bebas jadi <b>' + rp(scen.sisaBaru) + '</b> · tabungan/bulan jadi <b>' + rp(scen.tabunganBaru) + '</b>.</p>'
+      + '<p style="margin:0">DP Rumah: <b>' + scen.etaDP + ' bulan lagi</b> (tanpa skenario ' + scen.etaDP0 + ' bulan) · Dana Darurat: <b>' + scen.etaDarurat + ' bulan lagi</b> (tanpa skenario ' + scen.etaDarurat0 + ' bulan).</p></div>'
+      + '</section></div>'
       + '<div class="two-col" style="margin-top:14px">'
       + '<section class="card"><h2>Ke mana uang pergi?</h2><p class="sub">Pembagian belanja 1–26 November 2026, per amplop.</p>'
       + '<canvas class="chart" id="donut" width="300" height="300" role="img" aria-label="Grafik donat pembagian belanja per kategori"></canvas>'
@@ -203,15 +336,9 @@
       + '<canvas class="chart" id="bars" width="640" height="300" role="img" aria-label="Grafik batang pengeluaran Juni sampai November 2026"></canvas>'
       + '<p class="hint">Rata-rata 5 bulan terakhir: <b>' + rp(9438860) + '/bulan</b>. November turun 7,7% dari rata-rata — belum ada belanja pakaian bulan ini.</p></section>'
       + '</div>'
-      + '<div class="grid g-2" style="margin-top:14px">'
-      + '<section class="card"><h2>Amplop paling ketat</h2><p class="sub">Tiga amplop dengan pemakaian tertinggi terhadap anggaran.</p>'
-      + topEnvs.map((x) => '<div style="margin-bottom:12px"><div class="bar-row"><span><b>' + x.e.icon + ' ' + esc(x.e.name) + '</b></span><span>' + rp(x.s) + ' / ' + rp(x.b) + '</span></div>'
-        + '<div class="bar ' + statusOf(x.s, x.b).bar + '"><i style="width:' + Math.min(100, (x.s / x.b) * 100).toFixed(1) + '%"></i></div></div>').join('')
-      + '<p><a href="#/kategori">Lihat semua amplop →</a></p></section>'
-      + '<section class="card"><h2>Target tabungan</h2><p class="sub">Empat target bernama, semua berjalan tiap tanggal 1.</p>'
+      + '<section class="card" style="margin-top:14px"><h2>Target tabungan</h2><p class="sub">Empat target bernama, semua berjalan tiap tanggal 1 — Umroh 41,0% · DP Rumah 45,6% · Dana Sekolah 74,3% · Dana Darurat 22,3%.</p>'
       + '<canvas class="chart" id="goalbars" width="640" height="202" role="img" aria-label="Progres empat target tabungan"></canvas>'
       + '<p><a href="#/tabungan">Kelola tabungan &amp; kalkulator dana darurat →</a></p></section>'
-      + '</div>'
       + '<section class="card" style="margin-top:14px"><h2>Transaksi terbaru</h2><p class="sub">Enam transaksi terakhir keluarga — lengkapnya di halaman Transaksi.</p>'
       + txTable(recent)
       + '<p><a href="#/transaksi">Lihat semua ' + txs.length + ' transaksi →</a></p></section>'
@@ -234,6 +361,8 @@
       '<span><i style="background:' + s.color + '"></i>' + esc(s.label) + ' ' + pct1(s.value / spent) + '</span>').join('');
     window.KRCharts.bars($('#bars'), D.monthly);
     window.KRCharts.goalBars($('#goalbars'), D.goals.map((g) => ({ ...g, saved: savedOf(g) })));
+    bindMonthPicker();
+    bindScenarios();
   }
 
   // ---------- halaman: Kategori ----------

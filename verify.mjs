@@ -122,6 +122,48 @@ try {
   check('batang target tergambar', await canvasDrawn(page, 'goalbars'));
   check('Beranda: 4 kartu KPI', (await page.locator('.kpi-value').count()) === 4);
   check('Beranda: strip angka hari ini', homeText.includes('Hari ini 26 Nov 2026'));
+  // --- v2: 50/30/20 + Rencana vs realisasi ---
+  check('v2: panel 50/30/20 tampil', homeText.includes('Anggaran 50/30/20 bulan ini'));
+  check('v2: Kebutuhan 55,0% tampil', homeText.includes('55,0% dari pemasukan'));
+  check('v2: Rencana vs realisasi Rp7.190.000', homeText.includes('Rp7.190.000'));
+  check('v2: realisasi Kebutuhan Rp7.908.900', homeText.includes('Rp7.908.900'));
+  check('v2: selisih Kebutuhan Rp718.900 (bukan 504.100)', homeText.includes('Rp718.900') && !homeText.includes('Rp504.100'));
+  check('v2: Tabungan 29,2% tampil', homeText.includes('29,2% dari pemasukan'));
+  check('v2: sisa bebas 10,3% dijelaskan', homeText.includes('Rp1.485.810 (10,3%)'));
+  // --- v2: Budget watch 5 amplop terdekat batas ---
+  check('v2: Budget watch tampil', homeText.includes('Budget watch — paling dekat ke batas'));
+  check('v2: Budget watch 5 baris', (await page.locator('.watch-row').count()) === 5, `${await page.locator('.watch-row').count()} baris`);
+  check('v2: watch #1 Listrik 104,1%', homeText.includes('Listrik & Air') && homeText.includes('104,1%'));
+  check('v2: watch Belanja sisa Rp152.500', homeText.includes('sisa Rp152.500'));
+  check('v2: watch #5 Hiburan 85,1% (bukan Transport 82,6%)', homeText.includes('Hiburan & Langganan') && homeText.includes('85,1%'));
+  // --- v2: Skenario Hemat interaktif ---
+  check('v2: Skenario Hemat tampil', homeText.includes('Skenario Hemat — coba, langsung terhitung'));
+  check('v2: 3 skenario tampil', (await page.locator('[data-scenario]').count()) === 3, `${await page.locator('[data-scenario]').count()} tombol`);
+  check('v2: hemat awal Rp0 / bulan', homeText.includes('Rp0 / bulan'));
+  check('v2: ETA awal DP 17 bulan, Darurat 30 bulan', homeText.includes('17 bulan lagi') && homeText.includes('30 bulan lagi'));
+  await page.click('[data-scenario="masak"]');
+  await page.waitForTimeout(200);
+  const scenText1 = await page.textContent('#app');
+  check('v2: skenario Masak → hemat Rp287.300/bulan', scenText1.includes('Rp287.300 / bulan'), scenText1.slice(scenText1.indexOf('Hemat total'), scenText1.indexOf('Hemat total') + 120));
+  check('v2: skenario Masak → DP 15 bulan', scenText1.includes('15 bulan lagi'));
+  await page.click('[data-scenario="langganan"]');
+  await page.click('[data-scenario="transport"]');
+  await page.waitForTimeout(200);
+  const scenTextAll = await page.textContent('#app');
+  check('v2: 3 skenario → hemat Rp539.490/bulan', scenTextAll.includes('Rp539.490 / bulan'));
+  check('v2: 3 skenario → sisa Rp2.025.300', scenTextAll.includes('Rp2.025.300'));
+  check('v2: 3 skenario → DP 13 bulan, Darurat 22 bulan', scenTextAll.includes('13 bulan lagi') && scenTextAll.includes('22 bulan lagi'));
+  await page.click('[data-scenario="masak"]'); // matikan lagi
+  await page.waitForTimeout(200);
+  // --- v2: pemilih bulan ---
+  check('v2: pemilih bulan 3 tombol', (await page.locator('[data-month-btn]').count()) === 3);
+  await page.click('[data-month-btn="2026-10"]');
+  await page.waitForTimeout(250);
+  const oktText2 = await page.textContent('#app');
+  check('v2: Oktober tampil Rp9.421.300 + catatan jujur', oktText2.includes('Rp9.421.300') && oktText2.includes('hanya total bulanan'));
+  await page.click('[data-month-btn="2026-11"]');
+  await page.waitForTimeout(250);
+  check('v2: kembali ke November, panel 50/30/20 ada lagi', (await page.textContent('#app')).includes('Anggaran 50/30/20 bulan ini'));
 
   if (!shotsOnly) {
     // --- Transaksi: tambah, cari, filter, urut, bulan, edit, hapus, CSV ---
@@ -224,7 +266,7 @@ try {
     // --- Tentang: reset ---
     await page.goto(`http://127.0.0.1:${PORT}/#/tentang`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(200);
-    check('tentang: metode 60/29/11', (await page.textContent('#app')).includes('60%'));
+    check('tentang: metode 50/30/20', (await page.textContent('#app')).includes('50%') && (await page.textContent('#app')).includes('Patokan 50/30/20'));
   }
 
   // --- ponsel 390x844: semua rute, 0px overflow ---

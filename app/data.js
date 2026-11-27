@@ -116,12 +116,44 @@ window.KR_DATA = {
     { icon: '🎯', title: 'Tabungan jalan Rp4.200.000/bulan', body: 'Umroh 41%, DP Rumah 45,6%, Dana Sekolah 74,3%. Kalau konsisten, DP Rumah lunas sekitar April 2028.' },
   ],
 
+  // Kerangka 50/30/20 — patokan eksplisit situs ini (dipakai panel Beranda).
+  // Kelompoknya dihitung dari amplop nyata: Kebutuhan = belanja, listrik,
+  // transport, sekolah, cicilan, kesehatan; Keinginan = jajan, hiburan,
+  // pakaian; Tabungan = setoran bulanan 4 target. Aktual November (dari
+  // transaksi): Kebutuhan Rp7.908.900 (55,0%), Keinginan Rp785.290 (5,5%),
+  // Tabungan Rp4.200.000 (29,2%), sisa bebas Rp1.485.810 (10,3%).
+  rule503020: [
+    { id: 'needs',   title: 'Kebutuhan', name: 'Kebutuhan', pct: 50, color: '#15803d', ids: ['belanja', 'listrik', 'transport', 'sekolah', 'cicilan', 'kesehatan'], note: 'Belanja, listrik & air, transport, sekolah, cicilan, kesehatan' },
+    { id: 'wants',   title: 'Keinginan', name: 'Keinginan', pct: 30, color: '#b45309', ids: ['jajan', 'hiburan', 'pakaian'], note: 'Makan di luar & jajan, hiburan & langganan, pakaian' },
+    { id: 'savings', title: 'Tabungan',  name: 'Tabungan',  pct: 20, color: '#0369a1', ids: [], note: 'Umroh, DP Rumah, Dana Sekolah, Dana Darurat' },
+  ],
+
+  // Skenario Hemat — 3 skenario interaktif di Beranda. Setiap hemat adalah
+  // angka nyata dari transaksi November (bukan perkiraan): langganan =
+  // Netflix Rp54.000 + Spotify Rp54.990; masak = jajan Rp487.300 → Rp200.000;
+  // transport = ojek Rp95.000 + parkir & tol Rp48.200. Total ketiganya
+  // Rp539.490/bulan; kalau dialihkan ke tabungan, DP Rumah lunas 13 bulan
+  // (dari 17) dan Dana Darurat 22 bulan (dari 30).
+  scenarios: [
+    { id: 'langganan', icon: '📺', title: 'Potong langganan', saving: 108990, body: 'Berhenti Netflix Rp54.000 + Spotify Rp54.990. IndiHome Rp149.000 tetap — itu kebutuhan kerja & sekolah.' },
+    { id: 'masak', icon: '🍳', title: 'Masak di rumah', saving: 287300, body: 'Ganti KFC Rp187.500 + bakso Rp62.000 + warteg dengan masak; jajan turun dari Rp487.300 jadi Rp200.000.' },
+    { id: 'transport', icon: '🛵', title: 'Transport hemat', saving: 143200, body: 'Tanpa ojek online Rp95.000 + parkir & tol Rp48.200; antar-jemput bergilir. Bensin tetap 4× Rp150.000.' },
+  ],
+
   // Metode amplop keluarga — dipakai di halaman Tentang.
   method: [
-    { pct: '60%', title: 'Kebutuhan', body: 'Target: belanja harian, listrik & air, transport, sekolah, cicilan. Aktual November Rp7.908.900 (55%) — di bawah target karena belum ada belanja pakaian.' },
-    { pct: '29%', title: 'Tabungan & masa depan', body: 'Umroh, DP Rumah, Dana Sekolah. Disisihkan tanggal 1, sebelum belanja — Rp4.200.000/bulan (29,2%). Dana Darurat diisi dari sisa bebas.' },
-    { pct: '11%', title: 'Hiburan & jajan', body: 'Makan di luar, langganan, jajan anak. Aktual November Rp785.290 (5,5%) — hemat, sisanya jadi cadangan akhir bulan.' },
+    { pct: '50%', title: 'Kebutuhan', body: 'Patokan 50/30/20: belanja harian, listrik & air, transport, sekolah, cicilan, kesehatan. Aktual November Rp7.908.900 (55,0%) — Rp718.900 di atas patokan Rp7.190.000.' },
+    { pct: '20%', title: 'Tabungan & masa depan', body: 'Patokan 20%: Umroh, DP Rumah, Dana Sekolah, Dana Darurat. Disisihkan tanggal 1, sebelum belanja — Rp4.200.000/bulan (29,2%), Rp1.324.000 di atas patokan Rp2.876.000.' },
+    { pct: '30%', title: 'Keinginan', body: 'Patokan 30%: makan di luar, langganan, jajan anak, pakaian. Aktual November Rp785.290 (5,5%) — Rp3.528.710 di bawah patokan Rp4.314.000, jadi ada ruang hemat.' },
   ],
+
+  // Pemilih bulan di Beranda — jujur soal data: hanya November 2026 yang
+  // transaksinya lengkap (43 transaksi). Oktober hanya total bulanan
+  // (Rp9.421.300, dari deret monthly); Desember belum berjalan.
+  monthNotes: {
+    '2026-10': 'Oktober 2026 — hanya total bulanan yang tercatat (pengeluaran Rp9.421.300). Rincian amplop, 50/30/20, dan Skenario Hemat hanya tersedia untuk November.',
+    '2026-12': 'Desember 2026 belum berjalan — anggaran dibuka 1 Des 2026. Pemasukan yang diharapkan Rp14.380.000 (gaji Ayah + Ibu + laba jualan).',
+  },
 
   // Tips hemat yang dipraktikkan keluarga — strip di Beranda.
   tips: [
