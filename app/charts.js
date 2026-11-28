@@ -10,7 +10,9 @@ window.KRCharts = (function () {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);
-    canvas.style.height = cssH + 'px';
+    // v3: JANGAN set style.height inline — tinggi tampilan diatur CSS
+    // (width:100%; height:auto) supaya kanvas berskala proporsional dan
+    // aturan .donut-mini (tinggi 140px) bisa berlaku.
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cssW, cssH);
@@ -22,11 +24,13 @@ window.KRCharts = (function () {
   }
 
   // Donat: irisan per kategori + total di tengah + legenda di bawah.
+  // v3: ukuran kompak 280x240 supaya muat berdampingan dengan panel
+  // 50/30/20 di layar pertama (sebelumnya 300x300).
   function donut(canvas, slices) {
-    const W = 300, H = 300;
+    const W = 280, H = 240;
     const ctx = ctx2d(canvas, W, H);
     const total = slices.reduce((a, s) => a + s.value, 0);
-    const cx = W / 2, cy = H / 2 - 6, r = 104, inner = 66;
+    const cx = W / 2, cy = H / 2 - 6, r = 88, inner = 54;
     let angle = -Math.PI / 2;
     for (const s of slices) {
       if (s.value <= 0) continue;
@@ -61,7 +65,7 @@ window.KRCharts = (function () {
     }
     // Total di tengah — teks pendek supaya muat di lubang donat (Ø 132px).
     ctx.fillStyle = '#14532d';
-    ctx.font = '700 15px Georgia, serif';
+    ctx.font = '700 16px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.fillText('Total belanja', cx, cy - 8);
     ctx.font = '700 14px system-ui, sans-serif';
@@ -73,10 +77,11 @@ window.KRCharts = (function () {
   }
 
   // Batang: pengeluaran per bulan + garis pemasukan (garis putus-putus).
+  // v3: tinggi 170 (sebelumnya 300, lalu 220) supaya muat di layar pertama.
   function bars(canvas, months) {
-    const W = 640, H = 300;
+    const W = 640, H = 170;
     const ctx = ctx2d(canvas, W, H);
-    const padL = 58, padR = 14, padT = 26, padB = 30;
+    const padL = 58, padR = 14, padT = 18, padB = 24;
     const plotW = W - padL - padR, plotH = H - padT - padB;
     const maxV = 16000000;
     const bw = Math.min(64, (plotW / months.length) * 0.58);

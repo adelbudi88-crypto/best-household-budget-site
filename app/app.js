@@ -224,8 +224,8 @@
     // patokan itu kabar baik (hijau), Keinginan di bawah patokan itu hemat.
     const cls = g.id === 'savings' ? (g.delta > 0 ? '' : 'under') : (g.delta > 0 ? 'over' : 'under');
     const deltaTxt = g.delta > 0
-      ? 'Realisasi <b>' + rp(g.delta) + ' di atas rencana</b>'
-      : 'Realisasi <b>' + rp(-g.delta) + ' di bawah rencana</b>';
+      ? '<b>' + rp(g.delta) + ' di atas rencana</b>'
+      : '<b>' + rp(-g.delta) + ' di bawah rencana</b>';
     return '<div class="rule-row"><div class="rule-head"><span><b>' + esc(g.title) + ' · ' + g.pct + '%</b> <span class="hint">' + esc(g.note) + '</span></span>'
       + '<span>' + g.actualPct.toFixed(1).replace('.', ',') + '% dari pemasukan</span></div>'
       + '<div class="dual"><span class="dual-label">Rencana</span><div class="bar plan"><i style="width:' + w(g.plan) + '%"></i></div></div>'
@@ -290,24 +290,30 @@
     }
 
     app.innerHTML =
-      '<div class="page-head"><h1>Uang keluarga bulan ini, jelas larinya 💰</h1>'
-      + '<p>November 2026, Keluarga Santoso (4 orang, Banjarnegara). Gaji masuk 1 Nov, cicilan motor lunas 11 bulan lagi, Dana Sekolah Dimas 74,3% — tinggal Rp3.080.000 lagi. Pemasukan '
-      + rp(inc) + ' · sudah dipakai ' + rp(spent) + ' · tabungan berjalan '
-      + rp(save) + ' · sisa bebas ' + rp(left) + '.</p>'
+      '<div class="page-head compact"><h1>Uang keluarga bulan ini, jelas larinya 💰</h1>'
+      + '<p>Keluarga Santoso (4 orang, Banjarnegara) · Nov 2026 s.d. 26 Nov · Gaji 1 Nov · Cicilan lunas 11 bln lagi.</p>'
       + '<div class="month-picker" role="group" aria-label="Pilih bulan">'
       + '<button class="btn ghost small" data-month-btn="2026-10">← Oktober 2026</button>'
       + '<button class="btn ghost small active" data-month-btn="2026-11">November 2026</button>'
       + '<button class="btn ghost small" data-month-btn="2026-12">Desember 2026 →</button>'
       + '</div></div>'
-      + '<div class="grid g-4">'
-      + '<div class="card"><div class="kpi-label">Pemasukan</div><div class="kpi-value">' + rp(inc) + '</div><div class="kpi-note">Gaji Ayah + Ibu + laba jualan online</div></div>'
+      + '<div class="grid g-4 kpi-row">'
+      + '<div class="card"><div class="kpi-label">Pemasukan</div><div class="kpi-value">' + rp(inc) + '</div><div class="kpi-note">Gaji Ayah + Ibu + laba jualan</div></div>'
       + '<div class="card"><div class="kpi-label">Sudah dipakai</div><div class="kpi-value">' + rp(spent) + '</div><div class="kpi-note kpi-warn">' + pct1(spent / inc) + ' dari pemasukan · s.d. 26 Nov</div></div>'
-      + '<div class="card"><div class="kpi-label">Tabungan bulan ini</div><div class="kpi-value kpi-good">' + rp(save) + '</div><div class="kpi-note">Umroh + DP Rumah + Dana Sekolah + Darurat</div></div>'
-      + '<div class="card"><div class="kpi-label">Sisa bebas</div><div class="kpi-value">' + rp(left) + '</div><div class="kpi-note">Belum dialokasikan — cadangan akhir bulan</div></div>'
+      + '<div class="card"><div class="kpi-label">Tabungan bulan ini</div><div class="kpi-value kpi-good">' + rp(save) + '</div><div class="kpi-note">Umroh + DP + Sekolah + Darurat</div></div>'
+      + '<div class="card"><div class="kpi-label">Sisa bebas</div><div class="kpi-value">' + rp(left) + '</div><div class="kpi-note">Cadangan akhir bulan</div></div>'
       + '</div>'
-      + '<section class="card" style="margin-top:14px"><h2>Anggaran 50/30/20 bulan ini</h2><p class="sub">Patokan: Kebutuhan 50% · Keinginan 30% · Tabungan 20% dari pemasukan Rp14.380.000. Baris abu-abu = rencana, baris berwarna = realisasi dari 43 transaksi November.</p>'
+      + '<div class="grid home-first" style="margin-top:14px"><section class="card rule-compact"><h2>Anggaran 50/30/20 bulan ini</h2><p class="sub">Patokan dari pemasukan Rp14.380.000 · abu-abu = rencana, warna = realisasi.</p>'
       + groups.map((g) => dualBars(g, inc)).join('')
-      + '<p class="hint">Realisasi dijumlah 89,7% — sisanya <b>sisa bebas Rp1.485.810 (10,3%)</b> yang belum dialokasikan. Kebutuhan lewat patokan Rp718.900, tapi tabungan 29,2% menutupnya — keluarga ini menabung di atas patokan, bukan di bawah.</p></section>'
+      + '<p class="hint">Realisasi 89,7% — sisa bebas Rp1.485.810 (10,3%) belum dialokasikan. Kebutuhan lewat Rp718.900, tapi tabungan 29,2% menutupnya.</p></section>'
+      + '<div class="home-charts">'
+      + '<section class="card mini-card"><h2>Ke mana uang pergi?</h2><p class="sub">Pembagian belanja 1–26 Nov 2026, per amplop.</p>'
+      + '<canvas class="chart donut-mini" id="donut" width="280" height="240" role="img" aria-label="Grafik donat pembagian belanja per kategori"></canvas>'
+      + '<div class="legend compact" id="donut-legend"></div></section>'
+      + '<section class="card mini-card" style="margin-top:8px"><h2>Pengeluaran 6 bulan terakhir</h2><p class="sub">Batang oranye = Nov · garis hijau = pemasukan Rp14,38 jt.</p>'
+      + '<canvas class="chart" id="bars" width="640" height="220" role="img" aria-label="Grafik batang pengeluaran Juni sampai November 2026"></canvas>'
+      + '<p class="hint">Rata-rata 5 bln terakhir ' + rp(9438860) + '/bln · Nov turun 7,7% — belum ada belanja pakaian.</p></section>'
+      + '</div></div>'
       + '<div class="grid g-2" style="margin-top:14px">'
       + '<section class="card"><h2>Budget watch — paling dekat ke batas</h2><p class="sub">Lima amplop dengan pemakaian tertinggi terhadap anggaran, s.d. 26 Nov.</p>'
       + watch.map((x, i) => {
@@ -328,14 +334,6 @@
       + '<p style="margin:6px 0">Sisa bebas jadi <b>' + rp(scen.sisaBaru) + '</b> · tabungan/bulan jadi <b>' + rp(scen.tabunganBaru) + '</b>.</p>'
       + '<p style="margin:0">DP Rumah: <b>' + scen.etaDP + ' bulan lagi</b> (tanpa skenario ' + scen.etaDP0 + ' bulan) · Dana Darurat: <b>' + scen.etaDarurat + ' bulan lagi</b> (tanpa skenario ' + scen.etaDarurat0 + ' bulan).</p></div>'
       + '</section></div>'
-      + '<div class="two-col" style="margin-top:14px">'
-      + '<section class="card"><h2>Ke mana uang pergi?</h2><p class="sub">Pembagian belanja 1–26 November 2026, per amplop.</p>'
-      + '<canvas class="chart" id="donut" width="300" height="300" role="img" aria-label="Grafik donat pembagian belanja per kategori"></canvas>'
-      + '<div class="legend" id="donut-legend"></div></section>'
-      + '<section class="card"><h2>Pengeluaran 6 bulan terakhir</h2><p class="sub">Batang oranye = November, masih berjalan s.d. 26 Nov. Garis hijau = pemasukan Rp14,38 jt.</p>'
-      + '<canvas class="chart" id="bars" width="640" height="300" role="img" aria-label="Grafik batang pengeluaran Juni sampai November 2026"></canvas>'
-      + '<p class="hint">Rata-rata 5 bulan terakhir: <b>' + rp(9438860) + '/bulan</b>. November turun 7,7% dari rata-rata — belum ada belanja pakaian bulan ini.</p></section>'
-      + '</div>'
       + '<section class="card" style="margin-top:14px"><h2>Target tabungan</h2><p class="sub">Empat target bernama, semua berjalan tiap tanggal 1 — Umroh 41,0% · DP Rumah 45,6% · Dana Sekolah 74,3% · Dana Darurat 22,3%.</p>'
       + '<canvas class="chart" id="goalbars" width="640" height="202" role="img" aria-label="Progres empat target tabungan"></canvas>'
       + '<p><a href="#/tabungan">Kelola tabungan &amp; kalkulator dana darurat →</a></p></section>'
